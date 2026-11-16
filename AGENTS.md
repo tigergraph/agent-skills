@@ -5,15 +5,23 @@ Rules for adding or changing skills in this repository. Everything here is publi
 ## Layout
 
 ```
-.claude-plugin/marketplace.json        marketplace "tigergraph"
+.claude-plugin/marketplace.json        marketplace "tigergraph" (source of truth)
 plugins/tigergraph-skills/
-  .claude-plugin/plugin.json
+  .claude-plugin/plugin.json           plugin manifest (source of truth)
+  plugin.json                          generated: Agent Plugins manifest for Codex, Cursor, Copilot and others
   skills/<skill-name>/
     SKILL.md
     references/*.md                    loaded on demand from SKILL.md
+.agents/plugins/marketplace.json       generated: Codex marketplace
+.github/plugin/marketplace.json        generated: Copilot CLI marketplace
+.cursor-plugin/marketplace.json        generated: Cursor marketplace
+evals/                                 test cases and the runner; see evals/README.md
+scripts/                               manifest generator and checks
 ```
 
 The `tigergraph` plugin (MCP) lives in [tigergraph-mcp](https://github.com/tigergraph/tigergraph-mcp) and is referenced from the marketplace, not copied here. If you change its display fields there, update its entry in `marketplace.json` to match.
+
+Edit only the Claude Code manifests, then run `python3 scripts/sync_manifests.py` to regenerate the others. CI fails when they differ.
 
 ## Naming
 
@@ -59,7 +67,11 @@ These skills ship to customers and to public registries. Before you open a PR, c
 
 When in doubt, keep to what [docs.tigergraph.com](https://docs.tigergraph.com) already says.
 
+## Evals
+
+Every change to a skill comes with an eval case that fails without the change and passes with it: a new case in `evals/cases/<skill>.json`, or an updated one. CI checks for it. See [evals/README.md](evals/README.md).
+
 ## Plugin rules
 
 - No symlinks inside `plugins/`.
-- Run `claude plugin validate ./` and `claude plugin validate ./plugins/tigergraph-skills --strict` before you push. CI runs the same checks.
+- Run `claude plugin validate ./` and `claude plugin validate ./plugins/tigergraph-skills --strict` before you push. CI runs the same checks, plus the Agent Skills format check (`scripts/check_skills.py`) and an install test in Codex and Copilot CLI (`scripts/smoke_install.sh`).

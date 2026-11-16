@@ -2,6 +2,7 @@ name: validate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -13,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install -g @anthropic-ai/claude-code
+      - run: npm install -g @anthropic-ai/claude-code @openai/codex@0.167.1 @github/copilot@1.0.109
       - name: Validate marketplace
         run: claude plugin validate ./
       - name: Validate local plugins
@@ -27,3 +28,40 @@ jobs:
             echo "Symlinks are not allowed in plugin directories" >&2
             exit 1
           fi
+      - name: Other agents' manifests match the Claude Code ones
+        run: python3 scripts/sync_manifests.py --check
+      - name: Agent Plugins manifests match the 1.0 schema
+        run: |
+          pip install --quiet jsonschema==4.23.0
+          python3 - <<'EOF'
+          import glob, json, urllib.request, jsonschema
+          url = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+          schema = json.load(urllib.request.urlopen(url, timeout=30))
+          for p in glob.glob("plugins/*/plugin.json"):
+              jsonschema.validate(json.load(open(p)), schema)
+              print(p, "OK")
+          EOF
+      - name: Skills follow the Agent Skills format
+        run: python3 scripts/check_skills.py
+      - name: Plugins install in Codex and Copilot
+        run: scripts/smoke_install.sh
+      - name: Commands named in skills exist
+        if: hashFiles('evals/tg_reference.json') != ''
+        run: python3 evals/check_commands.py $(find plugins -name '*.md')
+      - name: Docs pages named in skills resolve
+        continue-on-error: true  # depends on the public docs site
+        run: python3 evals/check_doc_links.py $(find plugins -name '*.md')
+
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Eval cases are well formed
+        run: python3 evals/validate.py
+      - name: Changed skills come with eval cases
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'no-eval-needed')
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: python3 evals/validate.py --changed-since "$BASE"
