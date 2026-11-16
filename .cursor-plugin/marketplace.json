@@ -1,0 +1,17 @@
+{
+  "name": "tigergraph",
+  "owner": {
+    "name": "TigerGraph Inc.",
+    "email": "support@tigergraph.com"
+  },
+  "metadata": {
+    "description": "Official TigerGraph plugins for AI coding agents"
+  },
+  "plugins": [
+    {
+      "name": "tigergraph-skills",
+      "source": "plugins/tigergraph-skills",
+      "description": "TigerGraph skills for agents: operate a cluster from the command line and understand how it works."
+    }
+  ]
+}

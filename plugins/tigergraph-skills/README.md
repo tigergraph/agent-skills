@@ -14,6 +14,8 @@ claude plugin marketplace add tigergraph/agent-skills
 claude plugin install tigergraph-skills@tigergraph
 ```
 
+For Codex, GitHub Copilot CLI, Cursor and other agents, see the [repository README](https://github.com/tigergraph/agent-skills#install).
+
 ## License
 
 [Apache 2.0](../../LICENSE)

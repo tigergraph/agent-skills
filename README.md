@@ -17,11 +17,25 @@ claude plugin install tigergraph-skills@tigergraph
 claude plugin install tigergraph@tigergraph
 ```
 
-### Other agents
+### Codex
 
-Codex, GitHub Copilot CLI, VS Code and Grok read the same marketplace file (Cursor support is best-effort). Add `tigergraph/agent-skills` as a marketplace in your agent, then install the plugins you need.
+```
+codex plugin marketplace add tigergraph/agent-skills
+codex plugin add tigergraph-skills@tigergraph
+codex plugin add tigergraph@tigergraph
+```
 
-To install only the skills with the [skills CLI](https://skills.sh):
+### GitHub Copilot CLI
+
+```
+copilot plugin marketplace add tigergraph/agent-skills
+copilot plugin install tigergraph-skills@tigergraph
+copilot plugin install tigergraph@tigergraph
+```
+
+### Cursor and other agents
+
+Each plugin also has a root `plugin.json` in the open [Agent Plugins](https://agent-plugins.org) format, which Cursor, VS Code and Kiro load, and the repository has a Cursor marketplace manifest. To install only the skills in any agent that reads `SKILL.md` files, use the [skills CLI](https://skills.sh):
 
 ```
 npx skills add tigergraph/agent-skills
@@ -40,7 +54,7 @@ Skills track the TigerGraph releases that are currently supported. Each skill st
 
 ## Contributing
 
-See [AGENTS.md](AGENTS.md) for the skill authoring rules.
+See [AGENTS.md](AGENTS.md) for the skill authoring rules, and [evals/README.md](evals/README.md) for the test cases every skill change comes with.
 
 ## License
 
